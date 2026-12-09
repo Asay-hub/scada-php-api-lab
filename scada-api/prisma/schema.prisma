@@ -1,0 +1,30 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Category {
+  id      Int      @id @default(autoincrement())
+  code    String   @unique(map: "UNIQ_64C19C177153098") @db.VarChar(30)
+  title   String   @db.VarChar(100)
+  devices Device[]
+
+  @@map("category")
+}
+
+model Device {
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(100)
+  protocol   String   @db.VarChar(50)
+  unit       String?  @db.VarChar(20)
+  categoryId Int      @map("category_id")
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_92FB68E12469DE2")
+
+  @@index([categoryId], map: "IDX_92FB68E12469DE2")
+  @@map("device")
+}
